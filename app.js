@@ -43,7 +43,9 @@
     applyOverride(players.get(Number(id)),o);
   }
   const gameNo=()=>series.games.length+1;
-  const selectedPlayers=()=>[...players.values()].filter(p=>p.pools.some(k=>settings.pools.includes(k)));
+  const requiredPools=()=>boardDraft()?E.nominationRequiredPools:[];
+  const activePools=()=>new Set([...settings.pools,...requiredPools()]);
+  const selectedPlayers=(pools=activePools())=>[...players.values()].filter(p=>p.pools.some(k=>pools.has(k)));
   const parkBy=id=>data.parks.find(p=>p.id===Number(id));
   const teamName=i=>teams?.[i]?.name||settings.teams[i].name||('球隊 '+(i+1));
   const seatTag=U.seat;
@@ -88,8 +90,8 @@
   }
   function poolSummary() {
     const counts=Object.fromEntries(Object.keys(label).map(k=>[k,0]));
-    const pool=selectedPlayers();
-    for (const player of pool) counts[Object.keys(label).find(k=>settings.pools.includes(k)&&player.pools.includes(k))]++;
+    const keys=activePools(), pool=selectedPlayers(keys);
+    for (const player of pool) counts[Object.keys(label).find(k=>keys.has(k)&&player.pools.includes(k))]++;
     const parts=Object.entries(counts).filter(([,n])=>n>0);
     return `<div class="pool-total">
       <span class="eyeline">合計入籤合格球員 <span lang="en">TOTAL DRAFT ELIGIBLE</span></span>
@@ -97,6 +99,10 @@
       <div class="pool-bar" aria-hidden="true">${parts.map(([k,n])=>`<i class="pool-${k}" style="flex:${n}"></i>`).join('')}</div>
       <div class="pool-share">${parts.map(([k,n])=>`<span>${label[k]} ${Math.round(n/pool.length*100)}%</span>`).join('')}</div>
     </div>`;
+  }
+  function poolOptions() {
+    const keys=activePools(), required=requiredPools();
+    return Object.entries(label).map(([k,v])=>`<label class="check"><input type="checkbox" name="pool" value="${k}" ${keys.has(k)?'checked':''} ${required.includes(k)?'disabled':''}><span>${v}</span><small><b>${data.source.counts[k]}</b> 名</small></label>`).join('');
   }
   function setupPark(park) {
     const {home,bases,fence,outline,walls,mound}=ScoreField.fieldLayout(250,160,park.fence,ScoreField.profileOf(park));
@@ -137,7 +143,7 @@
                 ${U.segment('mode','遊玩方式 <span lang="en">MODE</span>',[['solo','單人對電腦'],['two','同機雙人']],settings.mode)}
                 <div id="series-format">${formatPicker()}</div>
                 <div>${U.segment('draftMode','選秀玩法 <span lang="en">DRAFT STYLE</span>',[['blind','盲標'],['board','三選一提名']],settings.draftMode||'blind')}
-                <small>盲標一次揭曉一名球員，雙方輪流出價。三選一提名公開三名球員，由提名方挑一名先開價。每次提名算一輪，連續兩輪未被提名的球員放回牌庫底部。</small></div>
+                <small>盲標一次揭曉一名球員，雙方輪流出價。三選一由提名方挑一名先開價。按跳過會將三張牌放回牌底，發出新一手。</small></div>
                 <label>每隊預算 <span lang="en">TEAM BUDGET</span><span class="number-input"><i>$</i><input name="budget" type="number" min="100" max="1000" value="${settings.budget}" required></span><small>100–1000 鎂，每缺額保留 $1</small></label>
                 <label>抽籤上限 <span lang="en">DRAFT TICKETS</span><span class="number-input"><input name="lots" type="number" min="52" max="200" value="${draftTicketLimit()}" aria-describedby="draft-ticket-note" ${boardDraft()?'disabled':'required'}><i>籤</i></span><small id="draft-ticket-note">${draftTicketNote()}</small></label>
               </div>
@@ -162,7 +168,8 @@
             ${specification('03','球員池設定','Player Pool Audit')}
             <div id="pool-summary">${poolSummary()}</div>
             <h3 class="eyeline">選秀籤名冊分類 <span lang="en">CLASSIFICATION FILTER</span></h3>
-            <div class="pool-options">${Object.entries(label).map(([k,v])=>`<label class="check"><input type="checkbox" name="pool" value="${k}" ${settings.pools.includes(k)?'checked':''}><span>${v}</span><small><b>${data.source.counts[k]}</b> 名</small></label>`).join('')}</div>
+            <div id="pool-options" class="pool-options">${poolOptions()}</div>
+            <p id="pool-constraint" class="fact-line" ${boardDraft()?'':'hidden'}>三選一固定納入原版菁英、原版其他與 2026 角色球員。</p>
             <div class="pool-foot"><p>角色池與傷停池採同一門檻。野手至少 150 打席或 250 守備局，投手至少 30 局，或至少 20 局且後援 20 場。傷停球員最近一次出賽的 MLB 例行賽須為 2023 年或之後。<br>重複入池只占一張籤。每隊有 5 個先發名額。牛棚名額須有後援適性。</p>${button('editor','編輯新秀能力與權重')}</div>
           </section>
         </div>
@@ -340,7 +347,7 @@
         <div class="nomination-turn"><b>${seatTag(i)} ${esc(t.name)}${human?' 提名中':' 正在評估'}</b><span class="lot-count">${lotTag(draft.number+1)}</span></div>
       </header>
       <div class="nomination-racks" aria-label="發牌及候選暫存">
-        <div class="nomination-rack" data-deck><i aria-hidden="true"></i><span><strong>牌庫</strong><small>新候選從這裡發出</small></span></div>
+        <div class="nomination-rack" data-deck><i aria-hidden="true"></i><span><strong>牌庫</strong><small data-deck-status>新候選從這裡發出</small></span></div>
         <div class="nomination-rack holding-rack" data-hold><i aria-hidden="true"></i><span><strong>候選暫存</strong><small data-hold-count>競標後更新</small></span></div>
         <button type="button" class="quiet replay-deal" data-task="replay-deal">重播發牌</button>
       </div>
@@ -367,7 +374,7 @@
           <div class="bid-increments" aria-label="快速加價">${[1,5,10].map(n=>button('bump','+$'+n,{cls:'small',extra:'data-add="'+n+'"',disabled:n>max})).join('')}</div></div></div>
         <div class="bid-buttons">${button('skip-nomination',`跳過（剩 ${draft.skipsRemaining[i]} 次）`,{disabled:!E.canSkipNomination(draft)})}<button id="nomination-submit" class="primary" type="submit" ${first==null?'disabled':''}>提名並開價</button></div>
       </div></form>`:`<div class="bid-console team-shade-${i}"><p class="fact-line">等待電腦提名</p></div>`}
-      <details class="nomination-rules"><summary>候選牌與跳過規則</summary><p>本輪未選的牌先收進候選暫存，連續兩輪未獲提名的球員回牌庫底部。跳過會消耗 1 籤，三張候選都視為本輪未選，接著交給下一位提名者。</p></details>
+      <details class="nomination-rules"><summary>候選牌與跳過規則</summary><p>提名後，未選的牌先暫存。連續兩輪未獲提名就放回牌底。跳過會消耗 1 籤，將牌面上的牌全部放到牌底，並為下一位提名者重抽。</p></details>
       ${notice()}
     </section>`;
   }
@@ -1125,7 +1132,7 @@
       if (picked||skippedNomination) {
         nominationPending=true;
         document.getElementById('live').textContent=skippedNomination
-          ?`已跳過第 ${draft.number} 籤。${teamName(oldNominator)}剩 ${draft.skipsRemaining[oldNominator]} 次。`
+          ?`已跳過第 ${draft.number} 籤，候選牌已放回牌底並重抽。${teamName(oldNominator)}剩 ${draft.skipsRemaining[oldNominator]} 次。`
           :`已提名 ${players.get(Number(picked)).name}。其餘候選暫存，競標後更新。`;
         motion.collect(board,picked).catch(error=>console.error(error)).finally(()=>{
           nominationPending=false;
@@ -1167,7 +1174,11 @@
     const f=new FormData(form);
     const mode=f.get('mode'), selectedFormat=f.get('format');
     const seriesFormat=seriesFormats(mode).includes(selectedFormat)?selectedFormat:mode==='two'?'bo5':'bo3';
-    settings={mode,format:seriesFormat,draftMode:f.get('draftMode')||'blind',budget:Number(f.get('budget')),lots:f.has('lots')?Number(f.get('lots')):settings.lots,pools:f.getAll('pool'),
+    const pools=f.getAll('pool');
+    for (const input of form.querySelectorAll('input[name="pool"]:disabled')) {
+      if (settings.pools.includes(input.value)) pools.push(input.value);
+    }
+    settings={mode,format:seriesFormat,draftMode:f.get('draftMode')||'blind',budget:Number(f.get('budget')),lots:f.has('lots')?Number(f.get('lots')):settings.lots,pools,
       teams:[0,1].map(i=>({name:f.get('name'+i).trim(),hitters:Number(f.get('hitters'+i)),park:Number(f.get('park'+i))}))};
   }
   function finishGame() {
@@ -1296,6 +1307,8 @@
         lots.required=!boardDraft();
         lots.value=draftTicketLimit();
         root.querySelector('#draft-ticket-note').textContent=draftTicketNote();
+        root.querySelector('#pool-options').innerHTML=poolOptions();
+        root.querySelector('#pool-constraint').hidden=!boardDraft();
       }
       root.querySelector('#setup-lots-footer').textContent=draftTicketLimit();
       if (t.name.startsWith('park')) {

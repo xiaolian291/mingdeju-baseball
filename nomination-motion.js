@@ -58,14 +58,16 @@
   async function collect(board,picked) {
     stopDeal(board);
     const cards=hand(board);
-    const hold=board.querySelector('[data-hold]');
+    const skipped=picked==null;
+    const destination=board.querySelector(skipped?'[data-deck]':'[data-hold]');
     const count=cards.filter(card=>card.dataset.player!==String(picked)).length;
     board.dataset.motion='collecting';
     board.setAttribute('aria-busy','true');
     const form=board.querySelector('form');
     if (form) form.inert=true;
     board.querySelector('[data-task="replay-deal"]').disabled=true;
-    board.querySelector('[data-hold-count]').textContent=count?`${count} 張候選收回`:'本輪無剩餘候選';
+    const status=board.querySelector(skipped?'[data-deck-status]':'[data-hold-count]');
+    status.textContent=skipped?`${count} 張放回牌底`:count?`${count} 張候選收回`:'本輪無剩餘候選';
     for (const card of cards) card.dataset.outcome=card.dataset.player===String(picked)?'chosen':'returning';
     if (!enabled()) return;
 
@@ -75,7 +77,7 @@
       :card.animate([
         {transform:'none',opacity:1},
         {opacity:.9,offset:.28},
-        {transform:move(card,hold,.13,8),opacity:0},
+        {transform:move(card,destination,.13,8),opacity:0},
       ],{duration:305,delay:(rest++)*45,easing,fill:'forwards'}));
     let timer;
     const onReduce=()=>{for (const track of tracks) track.cancel();};

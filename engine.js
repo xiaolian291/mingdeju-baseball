@@ -94,11 +94,20 @@
   }
   const capBid = (d,i) => Math.max(0,d.teams[i].bank-25+d.teams[i].roster.length);
   const nominationLimits={tickets:56,skips:2};
+  const nominationRequiredPools=Object.freeze(['elite','original','role']);
   function openDraft(players, settings, rng=Math.random) {
     const teams=settings.teams.map(t=>({...t,roster:[],bank:settings.budget}));
-    const available=shuffled(players,rng);
-    if (!rosterNeeds(teams,available)) throw Error('所選球員池無法讓雙方補齊守位、五個先發名額與牛棚名額。');
     const boardMode=settings.draftMode==='board';
+    let draftPlayers=players;
+    if (boardMode) {
+      const byId=new Map(players.map(p=>[p.id,p]));
+      for (const player of globalThis.MLB_DATA?.players??[]) {
+        if (!byId.has(player.id)&&player.pools.some(pool=>nominationRequiredPools.includes(pool))) byId.set(player.id,player);
+      }
+      draftPlayers=[...byId.values()];
+    }
+    const available=shuffled(draftPlayers,rng);
+    if (!rosterNeeds(teams,available)) throw Error('所選球員池無法讓雙方補齊守位、五個先發名額與牛棚名額。');
     const d={teams,available,deck:[...available],passed:[],board:[],lot:null,turn:0,leader:null,price:0,number:0,
       mode:boardMode?'board':'blind',phase:'bid',nominator:null,skipsRemaining:boardMode?teams.map(()=>nominationLimits.skips):null,
       lotMax:boardMode?nominationLimits.tickets:Math.max(52,settings.lots),log:[],done:false,rng,options:[[],[]]};
@@ -169,8 +178,9 @@
     const seat=d.nominator;
     d.skipsRemaining[seat]--;
     d.number++;
-    for(const card of d.board)card.skipped++;
-    d.log.unshift(`${d.teams[seat].name} 跳過第 ${d.number} 籤，剩餘 ${d.skipsRemaining[seat]} 次`);
+    d.deck.push(...d.board.map(card=>card.player));
+    d.board=[];
+    d.log.unshift(`${d.teams[seat].name} 跳過第 ${d.number} 籤，候選全數放回牌底，剩餘 ${d.skipsRemaining[seat]} 次`);
     advanceLot(d);
     return true;
   }
@@ -1366,7 +1376,7 @@
       });
     }
   })();
-  globalThis.Dugout={POS,openDraft,bid,pass,nominate,nominationChoices,nominationLimits,canSkipNomination,skipNomination,mustBid,capBid,aiDraft,defaultLineup,draftSlots,moveDraftSlot,legalTrade,trade,teamPlayers,
+  globalThis.Dugout={POS,openDraft,bid,pass,nominate,nominationChoices,nominationLimits,nominationRequiredPools,canSkipNomination,skipNomination,mustBid,capBid,aiDraft,defaultLineup,draftSlots,moveDraftSlot,legalTrade,trade,teamPlayers,
     gameSchedule,postponeGame,stealChance,parkRoofClosed,rollRain,isRainout,recommendStarter,startGame,step,steal,bench,pen,canPitchChange,changePitcher,changeBatter,
     swapPositions,aiMoves,pitchCount,due,currentH,fielders,fresh,capacity,bullpenRole,mustLeave,needsChange,fatigueStage,hardCap,fatiguePoints,inGameShift,bullpenPlan,bullpenGroups,canBeSecondStarter,reliefTarget,battingSide,record,offense,hittingQuality,
     pitchingQuality,rosterNeeds,adjustedRates,appearanceValues,appearanceScore,automaticSteal,battingMatchup};
