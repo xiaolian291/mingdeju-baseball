@@ -1,0 +1,222 @@
+:root {
+  --canvas:#f5efe3;
+  --surface:#f7f2e7;
+  --paper:#fcf7ec;
+  --white:#fcf7ec;
+  --inset:#eee4d1;
+  --zebra:#f3ebdb;
+  --rail:#f1e8d7;
+  --ink:#30291f;
+  --muted:#665642;
+  --secondary:#5d584a;
+  --rule:#cfc1a7;
+  --rule-strong:#a99a7e;
+  --stadium:#344436;
+  --brick:#803523;
+  --brick-strong:#6e291a;
+  --editorial:Georgia, "Noto Serif TC", PMingLiU, "Noto Sans TC", serif;
+  --measure:76rem;
+  --sidebar:0px;
+}
+
+body { background:var(--canvas); }
+::selection { background:#edddc3; }
+:focus-visible { outline-color:var(--brick); }
+button.primary { background:var(--brick); border-color:var(--brick); color:#fff8eb; }
+button.primary:hover:not(:disabled) { background:var(--brick-strong); }
+.masthead {
+  height:auto; min-height:3.45rem; padding-inline:max(var(--page),calc((100% - var(--measure))/2 + var(--page)));
+  background:var(--paper); color:var(--ink); border-bottom:3px double var(--rule-strong);
+}
+.masthead .brand strong { font:700 1.28rem/1.05 var(--editorial); }
+.masthead .baseball-mark { width:1.6rem; height:1.6rem; flex:none; color:var(--brick); stroke:currentColor; }
+.masthead .baseball-mark circle { fill:var(--paper); stroke-width:1.4; }
+.masthead .baseball-mark path { fill:none; stroke-width:1.1; stroke-linecap:round; }
+.phase-rail { color:var(--muted); border-left:1px solid var(--rule); }
+.phase-rail [aria-current="step"] { color:var(--brick); border-bottom:2px solid var(--brick); border-radius:0; background:transparent; }
+.phase-rail .series-rail { border-color:var(--rule); }
+.season { border-color:var(--rule); }
+.season i { background:var(--brick); }
+.top-menu summary { min-height:44px; border:0; }
+.top-menu summary:hover { background:var(--inset); }
+.top-menu button { min-height:44px; border-color:var(--rule-strong); }
+.command-sidebar { display:none; }
+.workbench,.setup-sheet { width:min(100%,var(--measure)); margin-inline:auto; }
+.workbench { padding-top:1rem; }
+.headline h1, .ledger-head h2 { font-family:var(--editorial); }
+
+.draft-layout { background:var(--surface); border:0; }
+.draft-bank-summary {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0;
+  margin-bottom:.95rem; border:1px solid var(--rule); background:var(--paper);
+}
+.draft-bank-summary a {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:.08rem .65rem; min-height:44px; padding:.45rem .65rem;
+  background:transparent; color:var(--ink); text-decoration:none;
+}
+.draft-bank-summary a+a { border-left:1px solid var(--rule); }
+.draft-bank-summary a:hover { background:var(--inset); }
+.draft-bank-summary a>span { font-weight:700; overflow-wrap:anywhere; }
+.draft-bank-summary small { grid-column:1/-1; color:var(--muted); font-size:.75rem; }
+.draft-bank-summary a b { grid-column:2; grid-row:1/3; color:var(--team-color); font:700 1.7rem/1 var(--score-font); }
+.draft-roster { background:var(--paper); border-top:3px double var(--team-color); }
+.draft-roster>.ledger-head { background:var(--surface); }
+.draft-layout:has(.nomination-view) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; align-items:start; }
+.draft-layout:has(.nomination-view) .draft-roster { grid-row:2; }
+.draft-layout:has(.nomination-view) .draft-roster + .draft-roster { border-left:0; }
+.nomination-view {
+  grid-column:1/-1; grid-row:1; min-width:0; overflow:clip; border-inline:0;
+  padding:0 clamp(.75rem,3vw,1.5rem) .65rem; background:var(--surface);
+}
+.nomination-heading {
+  display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:.5rem 1rem;
+  padding:.25rem 0 .75rem; border-bottom:1px solid var(--ink);
+}
+.nomination-heading h2 { font:700 clamp(1.8rem,4.9vw,3.1rem)/1.13 var(--editorial); letter-spacing:-.025em; }
+.nomination-heading p { margin-top:.32rem; font-size:.91rem; color:var(--muted); }
+.nomination-turn { display:grid; align-self:flex-end; gap:.25rem; text-align:end; }
+.nomination-turn b { color:var(--brick); font-size:.93rem; }
+.nomination-turn .lot-count { color:var(--muted); font:700 1rem/1.16 var(--score-font); }
+:is(#nomination-title,#auction-player):focus:not(:focus-visible) { outline:none; }
+.nomination-racks {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.3rem 1.5rem;
+  border-bottom:1px solid var(--rule); padding:.57rem 0 .52rem;
+}
+.nomination-rack { display:inline-flex; align-items:center; min-height:44px; gap:.65rem; }
+.nomination-rack i {
+  position:relative; flex:none; display:grid; place-items:center; width:30px; height:37px;
+  margin:0 5px; border:1px solid #572b20; background:#8e4330; color:#fbe4c6;
+  box-shadow:2px 2px 0 var(--inset),3px 3px 0 var(--rule-strong); transform:rotate(-8deg);
+}
+.nomination-rack i::after { content:""; width:11px; height:11px; border:1px solid currentColor; transform:rotate(45deg); }
+.holding-rack i { background:#586455; color:#f8ebd4; border-color:#465344; transform:rotate(8deg); }
+.nomination-rack span { display:grid; gap:.1rem; }
+.nomination-rack strong { font-size:.88rem; }
+.nomination-rack small { color:var(--muted); font-size:.77rem; }
+.replay-deal { margin-left:auto; min-height:44px; padding-inline:.55rem; border-color:var(--rule-strong); color:var(--brick); }
+
+.nomination-view .nominate-board {
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.5rem,1.6vw,1rem);
+  padding:.85rem 0 .8rem; perspective:70rem;
+}
+.nomination-view .nominate-card {
+  position:relative; display:grid; grid-template-rows:auto minmax(min-content,1fr) auto auto; gap:.55rem;
+  min-height:12.6rem; padding:.67rem .77rem .68rem; border:1px solid var(--rule-strong);
+  background:var(--paper); box-shadow:none;
+}
+.nomination-view .nominate-card:has(input[name="pick"]:checked),
+.nomination-view .nominate-card[data-outcome="chosen"] {
+  z-index:1; border-color:var(--brick); background:#f4e8d3; box-shadow:inset 0 0 0 1px var(--brick);
+}
+.nomination-view .nominate-card:has(input[name="pick"]:focus-visible) { outline:2px solid var(--brick); outline-offset:3px; }
+.nomination-view .nominate-card:has(input[name="pick"]:enabled):hover { border-color:var(--brick); }
+.nomination-view .nominate-card.is-disabled { color:var(--muted); opacity:1; background:var(--inset); border-style:dashed; }
+.nomination-view .nominate-pick { display:block; -webkit-tap-highlight-color:transparent; }
+.nomination-view .nominate-pick:has(input:disabled) { cursor:default; }
+.nomination-view .nominate-pick:has(input:enabled)::after { position:absolute; content:""; inset:0; z-index:2; }
+.nomination-view .nominate-pick input { position:absolute; width:1px; height:1px; opacity:0; margin:0; }
+.nominee-folio { display:flex; justify-content:space-between; gap:.25rem; padding-bottom:.35rem; border-bottom:3px double var(--rule); color:var(--muted); font-size:.72rem; }
+.nominee-folio span+span { font:700 .95rem/1 var(--score-font); color:var(--brick); }
+.nomination-view .nominee-name { margin-top:.48rem; display:block; font:700 clamp(1.18rem,3.3vw,2.1rem)/1.03 Georgia,serif; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.nominee-positions { display:block; margin-top:.32rem; color:var(--muted); font:700 1rem/1.15 var(--score-font); overflow-wrap:anywhere; }
+.nominee-rating { align-self:end; }
+.nomination-view .overall-rating { padding:0; background:transparent; border:0; }
+.nomination-view .scout-rating-line { flex-wrap:wrap; align-items:end; gap:.22rem .55rem; }
+.nomination-view .scout-rating-line h3 { color:var(--muted); font-size:.75rem; font-weight:700; }
+.nomination-view .scout-rating-line dt { font-size:.7rem; }
+.nomination-view .scout-rating-line dd { color:var(--brick); font:700 1.95rem/.88 var(--score-font); }
+.nominee-roles { position:relative; z-index:3; }
+.nominate-card:not(:has(input[name="pick"]:checked)) .nominee-roles { display:none; }
+.nominee-roles .segments label>span { min-height:44px; }
+.nominee-footer { display:flex; justify-content:space-between; align-items:center; gap:.4rem; border-top:1px solid var(--rule); padding-top:.38rem; color:var(--muted); font-size:.73rem; }
+.pick-stamp { display:inline-grid; place-items:center; min-width:2.75rem; min-height:1.53rem; border:1px solid var(--rule-strong); color:var(--brick); font-weight:700; }
+.pick-stamp strong { display:none; }
+.pick-stamp.spectated { visibility:hidden; }
+.nominate-card[data-outcome="chosen"] .pick-stamp.spectated { visibility:visible; }
+.nominate-card:has(input[name="pick"]:checked) .pick-stamp,
+.nominate-card[data-outcome="chosen"] .pick-stamp { border-color:var(--brick); color:var(--brick-strong); }
+.nominate-card:has(input[name="pick"]:checked) .pick-stamp span,
+.nominate-card[data-outcome="chosen"] .pick-stamp span { display:none; }
+.nominate-card:has(input[name="pick"]:checked) .pick-stamp strong,
+.nominate-card[data-outcome="chosen"] .pick-stamp strong { display:block; }
+[data-motion="collecting"] .holding-rack i { background:#344436; border-color:#344436; }
+[data-motion="collecting"] .nominate-card[data-outcome="returning"] { z-index:0; }
+
+.nomination-view .bid-console { display:grid; grid-template-columns:1.45fr minmax(8.8rem,1fr); align-items:end; gap:.3rem 1rem; border-top:3px double var(--rule-strong); padding:.55rem .55rem .7rem; }
+.nomination-view .bid-buttons { margin:0; }
+.nomination-view .bid-entry { width:100%; align-items:end; }
+.nomination-view .bid-entry label { min-width:0; flex:1 1 8rem; }
+.nomination-view .number-input { min-height:44px; }
+.nomination-view .number-input input { min-height:42px; }
+.nomination-view button[data-task="bump"] { min-height:44px; border-color:var(--rule-strong); }
+.nomination-view .bid-buttons button { min-height:44px; }
+.nomination-rules { margin:.5rem 0 0; color:var(--muted); }
+.nomination-rules summary { display:list-item; min-height:44px; align-content:center; width:fit-content; color:var(--brick); font-size:.84rem; font-weight:700; }
+.nomination-rules p { max-width:65ch; margin-bottom:.58rem; }
+
+.nominated-auction { display:flex; flex-direction:column; min-width:0; background:var(--surface); }
+.nominated-auction .scout-head {
+  order:0; padding:1rem; background:var(--paper); color:var(--ink); border-bottom:1px solid var(--rule);
+}
+.nominated-auction .scout-head h2 { color:var(--ink); font:700 clamp(1.6rem,4vw,2.9rem)/1.04 Georgia,serif; }
+.nominated-auction .scout-head p { color:var(--muted); }
+.nominated-auction .scout-tags .tag { color:var(--brick); border-color:var(--rule); background:var(--surface); }
+.nominated-auction .bid-current { background:var(--inset); color:var(--ink); border-color:var(--rule-strong); }
+.nominated-auction .bid-current strong { color:var(--brick); }
+.nominated-auction > .bid-console { order:1; border-top:0; }
+.nominated-auction > .bid-console button { min-height:44px; }
+.nominated-auction > .board-rest { order:2; }
+.nominated-auction > .scout-stats { order:3; }
+
+@media (max-width:767px) {
+  .masthead { min-height:3.25rem; }
+  .workbench { padding-top:.5rem; }
+  .draft-bank-summary { margin-bottom:.55rem; }
+  .draft-bank-summary a { padding:.27rem .45rem; }
+  .draft-bank-summary a>span { font-size:.75rem; }
+  .draft-bank-summary a b { font-size:1.4rem; }
+  .draft-bank-summary small { font-size:.69rem; }
+  .nomination-view { padding-inline:0; }
+  .nomination-heading { padding:.1rem 0 .47rem; gap:.22rem .45rem; align-items:start; }
+  .nomination-heading h2 { font-size:1.75rem; }
+  .nomination-heading p { margin-top:.16rem; font-size:.79rem; }
+  .nomination-turn { align-self:start; gap:.14rem; }
+  .nomination-turn b { font-size:.75rem; }
+  .nomination-turn .lot-count { font-size:.79rem; }
+  .nomination-racks { gap:.25rem .65rem; padding-block:.26rem; }
+  .nomination-rack { gap:.25rem; }
+  .nomination-rack i { width:18px; height:23px; margin-inline:3px; }
+  .nomination-rack i::after { width:6px; height:6px; }
+  .nomination-rack strong { font-size:.75rem; }
+  .nomination-rack small { font-size:.66rem; }
+  .replay-deal { font-size:.75rem; padding-inline:.35rem; }
+  .nomination-view .nominate-board { grid-template-columns:minmax(0,1fr); gap:.42rem; padding:.51rem 0; }
+  .nomination-view .nominate-card {
+    grid-template-columns:minmax(0,1.9fr) minmax(4.2rem,1fr); grid-template-rows:auto auto;
+    gap:.28rem .5rem; padding:.39rem .58rem .35rem; min-height:0;
+  }
+  .nomination-view .nominate-card:has(input[name="pick"]:focus-visible) { outline-offset:-3px; }
+  .nomination-view .nominee-name { font-size:clamp(1.13rem,5.35vw,1.55rem); margin-top:.24rem; }
+  .nominee-positions { margin-top:.18rem; font-size:.82rem; }
+  .nominee-folio { border-bottom:1px solid var(--rule); padding-bottom:.12rem; font-size:.67rem; }
+  .nominee-folio span+span { font-size:.77rem; }
+  .nominee-rating { align-self:center; justify-self:end; }
+  .nomination-view .scout-rating-line { justify-content:end; text-align:right; }
+  .nomination-view .scout-rating-line h3 { display:none; }
+  .nomination-view .scout-rating-line dl { justify-content:end; }
+  .nomination-view .scout-rating-line dd { font-size:1.6rem; }
+  .nominee-roles,.nominee-footer { grid-column:1/-1; }
+  .nominee-footer { padding-top:.19rem; }
+  .pick-stamp { min-height:1.25rem; }
+  .nomination-view .bid-console { grid-template-columns:minmax(0,1fr); gap:.32rem; padding:.4rem .35rem .46rem; }
+  .nomination-view .bid-buttons { width:100%; }
+  .nomination-view .bid-entry label { flex:1; }
+}
+@media (max-width:360px) {
+  .nomination-rack small { display:none; }
+  .nomination-heading p { font-size:.74rem; }
+  .nomination-turn { text-align:start; }
+  .nomination-view .nominate-card { padding-block:.3rem; }
+  .nomination-view .nominate-board { gap:.32rem; padding-block:.4rem; }
+}
