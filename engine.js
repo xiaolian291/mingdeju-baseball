@@ -588,14 +588,25 @@
     else result[bases-1]=runner;
     g.bases=result;
   }
-  function steal(g,from) {
+  // How often a runner is waved on, relative to the league (1 = league rate): his 2026 attempts per opportunity.
+  const greenLight=h=>clamp((h.attempts+40*RUN.stealPrior)/((h.sbo||0)+40)/RUN.stealPrior,0,3);
+  // Steal success in log-odds. Real attempts are chosen (a good jump, a slow delivery, a running count): MLB 2025–26
+  // stole 2nd 78% and 3rd 86% of the time, but 3rd was tried on only 0.4% of chances. The AI's attempts follow real
+  // attempt rates (selected); a manager's button is not: it costs 0.2 (2nd) / 0.7 (3rd), plus up to 0.8 more for a
+  // runner who seldom runs. Pitcher: his 2023–26 SB% allowed, shrunk (MLB_HOLD). Catcher: throwing runs per throw.
+  function stealChance(g,from,selected=false) {
+    const r=g.bases[from], h=g.state[offense(g)].map.get(r.id).hitter, catcher=fieldAt(g,'C')?.hitter, arm=g.state[g.field].arm.player;
+    const ability=clamp(h.overrides?.steal??h.sb/(h.attempts+14),-.2,.2), speed=(h.overrides?.speed??h.speed)??27;
+    let x=(from===0?1.02:1.45)+.185*(speed-27)+2.9*ability-2.3*clamp(catcher?.throw||0,-.15,.15)
+      -(arm.pitcher.hand==='L'?.18:0)+(globalThis.MLB_HOLD?.[arm.id]??0)/100;
+    if (!selected) x-=(from===0?.2:.7)+.8*(1-Math.min(1,greenLight(h)));
+    return clamp(1/(1+Math.exp(-x)),.05,.97);
+  }
+  function steal(g,from,selected=false) {
     if (g.done||from<0||from>1||!g.bases[from]||g.bases[from+1]) return false;
     g.newHalf=false;
-    const r=g.bases[from], p=g.state[offense(g)].map.get(r.id), h=p.hitter;
-    const catcher=fieldAt(g,'C')?.hitter;
-    const ability=clamp(h.overrides?.steal??h.sb/(h.attempts+14),-.2,.2);
-    const chance=clamp((from===0?.735:.676)+(((h.overrides?.speed??h.speed)??27)-27)*.036+ability*.56-(catcher?.throw||0)*.45
-      -(g.state[g.field].arm.player.pitcher.hand==='L'?.035:0),.43,.94);
+    const r=g.bases[from], p=g.state[offense(g)].map.get(r.id);
+    const chance=stealChance(g,from,selected);
     const scoring=g.runCharges&&journal.scoringSnapshot(g);
     g.bases[from]=null;
     g.state[g.field].arm.canLeave=false;
@@ -1323,14 +1334,15 @@
     const o=offense(g), st=g.state[o], run=g.sets[o].run||0, gap=Math.abs(g.scores[o]-g.scores[g.field]);
     // each runner's 2026 attempts per Statcast steal opportunity, pulled toward the league rate
     const propensity=h=>(h.attempts+40*RUN.stealPrior)/((h.sbo||0)+40);
-    const mood=(1+.38*run)*(g.inning>=7&&gap>=4?.35:1)*(g.state[g.field].arm?.player?.pitcher?.hand==='L'?.8:1);
+    const pitcher=g.state[g.field].arm?.player;
+    const mood=(1+.38*run)*(g.inning>=7&&gap>=4?.35:1)*(pitcher?.pitcher?.hand==='L'?.8:1)*Math.exp((globalThis.MLB_HOLD?.[pitcher?.id]??0)/100);
     if (second) {
       const h=st.map.get(g.bases[0].id)?.hitter;
-      if (h&&g.rng()<clamp(RUN.steal2*propensity(h)*mood,0,.6)) {steal(g,0);return;}
+      if (h&&g.rng()<clamp(RUN.steal2*propensity(h)*mood,0,.6)) {steal(g,0,true);return;}
     }
     if (third) {
       const h=st.map.get(g.bases[1].id)?.hitter;
-      if (h&&g.rng()<clamp(RUN.steal3*propensity(h)*mood,0,.3)) steal(g,1);
+      if (h&&g.rng()<clamp(RUN.steal3*propensity(h)*mood,0,.3)) steal(g,1,true);
     }
   }
   function record(g) {
@@ -1355,7 +1367,7 @@
     }
   })();
   globalThis.Dugout={POS,openDraft,bid,pass,nominate,nominationChoices,nominationLimits,canSkipNomination,skipNomination,mustBid,capBid,aiDraft,defaultLineup,draftSlots,moveDraftSlot,legalTrade,trade,teamPlayers,
-    gameSchedule,postponeGame,parkRoofClosed,rollRain,isRainout,recommendStarter,startGame,step,steal,bench,pen,canPitchChange,changePitcher,changeBatter,
+    gameSchedule,postponeGame,stealChance,parkRoofClosed,rollRain,isRainout,recommendStarter,startGame,step,steal,bench,pen,canPitchChange,changePitcher,changeBatter,
     swapPositions,aiMoves,pitchCount,due,currentH,fielders,fresh,capacity,bullpenRole,mustLeave,needsChange,fatigueStage,hardCap,fatiguePoints,inGameShift,bullpenPlan,bullpenGroups,canBeSecondStarter,reliefTarget,battingSide,record,offense,hittingQuality,
     pitchingQuality,rosterNeeds,adjustedRates,appearanceValues,appearanceScore,automaticSteal,battingMatchup};
 })();

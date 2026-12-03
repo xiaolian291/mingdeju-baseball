@@ -960,7 +960,8 @@
                 ${bench.length&&onBase?`<div><label>要換下的跑者<select id="prbase" ${auto?'disabled':''}>${options(g.bases.flatMap((r,i)=>r?[[i,g.state[off].map.get(r.id).name]]:[]),null)}</select></label>
                   ${benchPicker('pinch-run','代跑',bench,auto)}</div>`:''}
               </div>
-              <div class="action">${button('bunt','這一棒觸擊',{cls:'danger',disabled:auto})}${steal.map(i=>button('steal','盜'+(i===0?'二':'三')+'壘',{cls:'danger',extra:`data-base="${i}"`,disabled:auto})).join('')}</div>
+              <div class="action">${button('bunt','這一棒觸擊',{cls:'danger',disabled:auto})}${steal.map(i=>button('steal','盜'+(i===0?'二':'三')+'壘（約 '+Math.round(E.stealChance(g,i)*100)+'%）',{cls:'danger',extra:`data-base="${i}" title="預估成功率：已考慮跑者速度與盜壘習慣、場上投手牽制、捕手臂力"`,disabled:auto})).join('')}</div>
+              ${steal.length?'<p class="fact-line">盜壘成功率已考慮跑者速度與盜壘習慣、場上投手牽制及捕手臂力。手動盜壘沒有挑起跑時機，會比跑者平常的成功率低。</p>':''}
               ${tactics(off,auto,['bat','run'])}
             </div>`:''}
             ${isHuman(dec)?`<div class="control-row"><h3>${seatTag(dec)} ${esc(teamName(dec))} 守備</h3>
